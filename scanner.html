@@ -3,7 +3,12 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://unpkg.com/html5-qrcode"></script>
-<script>t
+<script>
+  // ========== 裝置檢測與版本選擇 ==========
+  (function() {
+    var ua = navigator.userAgent || navigator.vendor || window.opera;
+    window.isAndroid = /Android/i.test(ua);
+
     console.log('裝置檢測:');
     console.log('  User Agent:', ua);
     console.log('  是否為 Android:', window.isAndroid);
