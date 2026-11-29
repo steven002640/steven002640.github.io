@@ -2,7 +2,44 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+window.html5QrcodeReady = new Promise(function(resolve, reject) {
+
+  var sources = [
+    'https://unpkg.com/html5-qrcode',
+    'https://steven002640.github.io/html5-qrcode.min.js'
+  ];
+
+  function loadLibrary(index) {
+    if (index >= sources.length) {
+      reject(new Error('掃描函式庫載入失敗'));
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.src = sources[index];
+
+    script.onload = function() {
+      if (typeof Html5Qrcode !== 'undefined') {
+        resolve();
+      } else {
+        script.remove();
+        loadLibrary(index + 1);
+      }
+    };
+
+    script.onerror = function() {
+      script.remove();
+      loadLibrary(index + 1);
+    };
+
+    document.head.appendChild(script);
+  }
+
+  loadLibrary(0);
+});
+</script>
+  
 <script>
   // ========== 裝置檢測與版本選擇 ==========
   (function() {
