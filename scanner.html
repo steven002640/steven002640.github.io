@@ -84,7 +84,7 @@
   .iphone-version #setup-status {
     margin-top: 15px;
     color: #95a5a6;
-    font-size: 1.1rem;
+    font-size: 1.2rem;
   }
 
   .iphone-version .setup-line {
@@ -154,6 +154,15 @@
     cursor: pointer;
     white-space: nowrap;
     touch-action: manipulation;
+  }
+
+  .login-camera-notice {
+    color: #ff4d4d;
+    font-size: 1.25rem;
+    text-align: center;
+    margin: 12px auto 0;
+    width: 90%;
+    max-width: 500px;
   }
 
   /* ========== Android 版本樣式 ========== */
@@ -255,7 +264,7 @@
   <div id="setup">
     <h1>iPhone手機掃描作業</h1>
 
-    <div id="setup-status">請輸入工作人員密碼後開始掃描</div>
+    <div id="setup-status">輸入工作人員密碼後開始掃描</div>
 
     <hr class="setup-line">
 
@@ -278,6 +287,8 @@
     <div id="iphone-password-error"
       style="color:#ff6b6b; margin-top:10px; min-height:24px; font-size:1.33em;">
     </div>
+
+    <div id="iphone-login-notice" class="login-camera-notice">登入後，將啟動相機與語音通知</div>
 
     <div id="setup-result" style="display:none;">準備就緒</div>
   </div>
@@ -332,6 +343,8 @@
     <div id="staff-password-error"
       style="color:#ff6b6b; margin-top:10px; min-height:24px; font-size:1.33em;">
     </div>
+
+    <div id="android-login-notice" class="login-camera-notice">登入後，將啟動相機與語音通知</div>
   </div>
 
   <div id="android-reader" style="display:none;"></div>
@@ -633,6 +646,12 @@
   }
 
   function initIPhoneSystem() {
+    // 密碼正確後，清除登入提示文字並依原流程啟動
+    const iphoneNotice = document.getElementById('iphone-login-notice');
+    if (iphoneNotice) {
+      iphoneNotice.style.display = 'none';
+    }
+
     // 密碼已經確認成功，現在才開始輪詢
     startScanStatusPolling();
 
@@ -866,6 +885,12 @@
           {},
           function(res) {
             passwordError.textContent = '';
+
+            // 密碼正確後，清除登入提示文字並依原流程啟動
+            const androidNotice = document.getElementById('android-login-notice');
+            if (androidNotice) {
+              androidNotice.style.display = 'none';
+            }
 
             // 密碼驗證成功後才啟動輪詢
             startScanStatusPolling();
