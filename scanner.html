@@ -39,7 +39,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
   loadLibrary(0);
 });
 </script>
-  
+
 <script>
   // ========== 裝置檢測與版本選擇 ==========
   (function() {
@@ -393,6 +393,73 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 </div>
 
 <script>
+  // ========== Web Locks：掃描相機共用鎖定 ==========
+  // iPhone 與 Android 使用相同名稱。
+  // 取得後持續持有，直到目前頁面離開或關閉。
+  // 切換 App、分頁、螢幕鎖定及相機恢復都不釋放。
+
+  const SCANNER_LOCK_NAME = 'community-meeting-camera-scan';
+
+  let scannerLockHeld = false;
+  let scannerLockAttempt = null;
+
+  function acquireScannerLock() {
+    if (scannerLockHeld) {
+      return Promise.resolve(true);
+    }
+
+    if (scannerLockAttempt) {
+      return scannerLockAttempt;
+    }
+
+    if (!navigator.locks || typeof navigator.locks.request !== 'function') {
+      console.warn('目前瀏覽器不支援 Web Locks API');
+      return Promise.resolve(false);
+    }
+
+    scannerLockAttempt = new Promise(function(resolve) {
+      let resultResolved = false;
+
+      function finish(result) {
+        if (resultResolved) return;
+        resultResolved = true;
+        resolve(result);
+      }
+
+      navigator.locks.request(
+        SCANNER_LOCK_NAME,
+        {
+          mode: 'exclusive',
+          ifAvailable: true
+        },
+        async function(lock) {
+          if (!lock) {
+            finish(false);
+            return;
+          }
+
+          // 成功取得鎖定後，持續持有，不因切換前景而釋放。
+          scannerLockHeld = true;
+          finish(true);
+
+          // 只有頁面離開或關閉，瀏覽器才會結束此鎖定工作。
+          await new Promise(function() {});
+        }
+      ).catch(function(error) {
+        console.error('掃描鎖定發生錯誤:', error);
+        finish(false);
+      });
+    });
+
+    return scannerLockAttempt.then(function(acquired) {
+      if (!acquired) {
+        scannerLockAttempt = null;
+      }
+      return acquired;
+    });
+  }
+
+
   // ========== 從 Index 傳入的啟動設定 ==========
   const scannerParams = new URLSearchParams(window.location.search);
 
@@ -682,7 +749,19 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     speak('工作人員密碼錯誤，請重新輸入');
   }
 
-  function initIPhoneSystem() {
+  // iPhone 掃描器啟動
+  async function initIPhoneSystem() {
+    // 先取得掃描鎖定，避免同一瀏覽器的其他分頁同時啟動相機。
+    const lockAcquired = await acquireScannerLock();
+
+    if (!lockAcquired) {
+      document.getElementById('iphone-password-error').innerText =
+        navigator.locks
+          ? '目前已有另一個掃描程式正在使用，請稍後再試'
+          : '目前瀏覽器不支援掃描鎖定，無法啟動掃描';
+      return;
+    }
+
     // 密碼正確後，清除登入提示文字並依原流程啟動
     const iphoneNotice = document.getElementById('iphone-login-notice');
     if (iphoneNotice) {
@@ -920,7 +999,17 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
         sendGasRequest(
           'GET_STATUS',
           {},
-          function(res) {
+          async function(res) {
+            // 密碼驗證成功後，先取得掃描鎖定，再啟動相機。
+            const lockAcquired = await acquireScannerLock();
+
+            if (!lockAcquired) {
+              passwordError.textContent = navigator.locks
+                ? '目前已有另一個掃描程式正在使用，請稍後再試'
+                : '目前瀏覽器不支援掃描鎖定，無法啟動掃描';
+              return;
+            }
+
             passwordError.textContent = '';
 
             // 密碼正確後，清除登入提示文字並依原流程啟動
