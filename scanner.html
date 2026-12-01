@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -819,13 +820,15 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 
 
   // ========== iPhone 啟動掃描 ==========
-  // 修改重點：按下「開始掃描」時立即播放真正的啟動語音，
-  // 並且在 await 取得掃描鎖定之前執行。
+  // 先在使用者點擊時同步執行無聲語音解鎖，
+  // 取得掃描鎖定成功後才播放啟動語音。
 
   async function initIPhoneSystem() {
 
-    speak("掃描系統啟動");
+    // 必須在使用者點擊事件內、await 之前執行。
+    unlockIPhoneSpeech();
 
+    // 先確認是否有其他掃描程式正在使用。
     const lockAcquired = await acquireScannerLock();
 
     if (!lockAcquired) {
@@ -835,6 +838,9 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
           : '目前瀏覽器不支援掃描鎖定，無法啟動掃描';
       return;
     }
+
+    // 只有取得鎖定成功，才播放啟動語音。
+    speak("掃描系統啟動");
 
     startScanStatusPolling();
 
