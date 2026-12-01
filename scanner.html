@@ -236,7 +236,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     border: none;
   }
 
-  /* Android 密碼畫面提示，位置比照 iPhone */
   .android-version #android-setup-status {
     margin-top: 15px;
     color: #95a5a6;
@@ -305,7 +304,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 
     <hr class="setup-line">
 
-    <!-- iPhone 工作人員密碼 -->
     <div class="password-confirm-row">
       <input
         id="iphone-staff-password"
@@ -355,7 +353,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 
   <div id="status">請點擊「開始掃描」按鈕</div>
 
-  <!-- Android 密碼確認畫面：排列比照 iPhone -->
   <div id="android-setup-status">請輸入工作人員密碼後開始掃描</div>
 
   <hr class="android-setup-line">
@@ -393,10 +390,34 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 </div>
 
 <script>
+  // ========== iOS / Android 語音解鎖 ==========
+  // 必須在使用者按下確認按鈕時同步執行。
+  // 使用無聲語音，不改變原本畫面及語音提示流程。
+
+  function primeSpeechFromUserGesture() {
+    if (!('speechSynthesis' in window)) {
+      console.warn('瀏覽器不支援語音合成');
+      return;
+    }
+
+    try {
+      const utterance = new SpeechSynthesisUtterance(' ');
+      utterance.lang = 'zh-TW';
+      utterance.volume = 0;
+      utterance.rate = 10;
+
+      // 不要在這裡先呼叫 cancel()
+      // 第一次 speak 必須直接發生在使用者按鈕事件中。
+      window.speechSynthesis.speak(utterance);
+
+      console.log('語音引擎已執行手勢解鎖');
+    } catch (error) {
+      console.warn('語音解鎖失敗:', error);
+    }
+  }
+
+
   // ========== Web Locks：掃描相機共用鎖定 ==========
-  // iPhone 與 Android 使用相同名稱。
-  // 取得後持續持有，直到目前頁面離開或關閉。
-  // 切換 App、分頁、螢幕鎖定及相機恢復都不釋放。
 
   const SCANNER_LOCK_NAME = 'community-meeting-camera-scan';
 
@@ -438,11 +459,10 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
             return;
           }
 
-          // 成功取得鎖定後，持續持有，不因切換前景而釋放。
           scannerLockHeld = true;
           finish(true);
 
-          // 只有頁面離開或關閉，瀏覽器才會結束此鎖定工作。
+          // 持續持有鎖定，直到頁面離開或關閉。
           await new Promise(function() {});
         }
       ).catch(function(error) {
@@ -470,15 +490,14 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
   console.log('  GAS URL 是否取得:', !!GAS_EXEC_URL);
   console.log('  TOKEN 是否取得:', !!API_TOKEN);
 
+
   // ========== 共用直接 POST 通訊 ==========
 
-  // 工作人員密碼只保留在目前頁面的記憶體
   let staffPassword = '';
 
   let scannerRequestSequence = 0;
   const scannerPendingRequests = new Map();
 
-  // 直接向 GAS Web App 發送 POST
   function sendGasRequest(action, payload, successCallback, failureCallback) {
     scannerRequestSequence++;
 
@@ -496,7 +515,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       requestId: requestId
     });
 
-    // iPhone 原本使用 codeText，轉成後端要求的 code
     if (action === 'PROCESS_CHECKIN') {
       requestPayload.code = String(
         requestPayload.codeText || requestPayload.code || ''
@@ -553,7 +571,9 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     return requestId;
   }
 
+
   // ========== 密碼驗證錯誤訊息判斷 ==========
+
   function getPasswordVerificationErrorMessage(error) {
     const message = String(
       error && error.message ? error.message : error || ''
@@ -573,7 +593,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     return '伺服器驗證失敗，請稍後重試';
   }
 
-  // 取消已逾時或不再需要的請求
+
   function cancelGasRequest(requestId) {
     if (!requestId) return;
 
@@ -585,12 +605,13 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     }
   }
 
+
   // ========== 報到及投票結束狀態 ==========
+
   let CHECK_IN_END = 'NO';
   let VOTE_END = 'NO';
   let scanStatusPollingTimer = null;
 
-  // 向 GAS 後端取得最新狀態
   function refreshScanEndStatus() {
     let statusRequestId = null;
     let statusTimeout = null;
@@ -630,7 +651,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     }
   }
 
-  // 掃描器啟動時取得狀態，之後每 60 秒更新
   function startScanStatusPolling() {
     refreshScanEndStatus();
 
@@ -641,7 +661,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     scanStatusPollingTimer = setInterval(refreshScanEndStatus, 60000);
   }
 
-  // 判斷 QR Code 屬於報到或投票，並檢查是否已結束
   function checkScanEndStatus(codeText) {
     var normalizedCode = String(codeText || '').trim();
     var isVote = /Q\d{2}[YN]$/i.test(normalizedCode);
@@ -664,7 +683,9 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     return '';
   }
 
+
   // ========== iPhone 版本 JavaScript ==========
+
   let html5QrCode;
   let isProcessing = false;
 
@@ -674,10 +695,13 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 
   function speak(text) {
     window.speechSynthesis.cancel();
+
     const msg = new SpeechSynthesisUtterance(text);
     msg.lang = 'zh-TW';
+
     window.speechSynthesis.speak(msg);
   }
+
 
   // iPhone 工作人員密碼確認
   function verifyIPhonePassword() {
@@ -690,6 +714,9 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       passwordInput.focus();
       return;
     }
+
+    // ★ 新增：在按鈕手勢中先解鎖語音引擎
+    primeSpeechFromUserGesture();
 
     staffPassword = enteredPassword;
     passwordError.innerText = '正在確認密碼...';
@@ -707,7 +734,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
         passwordError.innerText =
           getPasswordVerificationErrorMessage(error);
 
-        // 清空紅底訊息區，不顯示工作人員密碼錯誤
         document.getElementById('setup-result').innerText = '';
         document.getElementById('setup-result').className = '';
 
@@ -716,7 +742,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     );
   }
 
-  // iPhone 工作人員密碼錯誤時，返回初始畫面
+
   function returnIPhoneToSetup(errorMessage) {
     staffPassword = '';
 
@@ -727,7 +753,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     document.getElementById('setup-status').innerText =
       '請重新輸入工作人員密碼';
 
-    // 清空紅底訊息區，不顯示工作人員密碼錯誤
     document.getElementById('setup-result').innerText = '';
     document.getElementById('setup-result').className = '';
 
@@ -749,9 +774,8 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     speak('工作人員密碼錯誤，請重新輸入');
   }
 
-  // iPhone 掃描器啟動
+
   async function initIPhoneSystem() {
-    // 先取得掃描鎖定，避免同一瀏覽器的其他分頁同時啟動相機。
     const lockAcquired = await acquireScannerLock();
 
     if (!lockAcquired) {
@@ -762,13 +786,11 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       return;
     }
 
-    // 密碼正確後，清除登入提示文字並依原流程啟動
     const iphoneNotice = document.getElementById('iphone-login-notice');
     if (iphoneNotice) {
       iphoneNotice.style.display = 'none';
     }
 
-    // 密碼已經確認成功，現在才開始輪詢
     startScanStatusPolling();
 
     iphoneCheckInCount = 0;
@@ -807,6 +829,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       console.error(err);
     });
   }
+
 
   function onScan(text) {
     if (isProcessing) {
@@ -932,7 +955,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
         requestFinished = true;
         clearTimeout(requestTimeout);
 
-        // 工作人員密碼錯誤：返回密碼輸入畫面
         if (String(error).indexOf('工作人員密碼錯誤') !== -1) {
           returnIPhoneToSetup('工作人員密碼錯誤，請重新輸入');
           return;
@@ -956,7 +978,9 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     );
   }
 
+
   // ========== Android 版本 JavaScript ==========
+
   if (window.isAndroid) {
     let androidHtml5QrCode = null;
     let isAndroidProcessing = false;
@@ -993,6 +1017,9 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
           return;
         }
 
+        // ★ 新增：在按鈕手勢中先解鎖語音引擎
+        primeSpeechFromUserGesture();
+
         staffPassword = enteredPassword;
         passwordError.textContent = '正在確認密碼...';
 
@@ -1000,7 +1027,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
           'GET_STATUS',
           {},
           async function(res) {
-            // 密碼驗證成功後，先取得掃描鎖定，再啟動相機。
             const lockAcquired = await acquireScannerLock();
 
             if (!lockAcquired) {
@@ -1012,13 +1038,11 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 
             passwordError.textContent = '';
 
-            // 密碼正確後，清除登入提示文字並依原流程啟動
             const androidNotice = document.getElementById('android-login-notice');
             if (androidNotice) {
               androidNotice.style.display = 'none';
             }
 
-            // 密碼驗證成功後才啟動輪詢
             startScanStatusPolling();
 
             if ('speechSynthesis' in window) {
@@ -1043,7 +1067,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
             document.getElementById('android-setup-status').textContent =
               '請輸入工作人員密碼後開始掃描';
 
-            // 清空紅底訊息區，不顯示工作人員密碼錯誤
             clearResultStyles();
             resultDiv.textContent = '';
 
@@ -1052,6 +1075,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
         );
       };
     });
+
 
     async function startNewScanSession(isRecovery = false) {
       document.getElementById('android-reader').style.display = 'block';
@@ -1157,7 +1181,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       }
     }
 
-    // Android 解鎖或切回分頁後，檢查並嘗試恢復 video 播放
+
     document.addEventListener('visibilitychange', function() {
       if (document.visibilityState !== 'visible') {
         return;
@@ -1189,6 +1213,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
         }
       }, 1000);
     });
+
 
     function processScannedCode(codeText, matchedTimedOutCode) {
       clearResultStyles();
@@ -1274,7 +1299,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
             document.querySelector('.android-setup-line').style.display = 'block';
             document.getElementById('android-scan-stats').style.display = 'none';
 
-            // 清空紅底訊息區，不顯示工作人員密碼錯誤
             clearResultStyles();
             resultDiv.textContent = '';
             resultDiv.style.display = 'none';
@@ -1324,6 +1348,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       });
     }
 
+
     function resumeAndroidScanning() {
       setTimeout(() => {
         clearResultStyles();
@@ -1344,6 +1369,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
         }
       }, 1000);
     }
+
 
     function handleServerResponse(res, codeText, matchedTimedOutCode) {
       clearResultStyles();
@@ -1380,6 +1406,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       resumeAndroidScanning();
     }
 
+
     function handleServerError(error) {
       clearResultStyles();
 
@@ -1390,6 +1417,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       speakWithFallback('錯誤');
       resumeAndroidScanning();
     }
+
 
     function speakWithFallback(text) {
       if (!text) return;
@@ -1487,7 +1515,9 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     }
   }
 
+
   // ========== 裝置版本選擇 ==========
+
   document.addEventListener('DOMContentLoaded', function() {
     if (window.isAndroid) {
       document.body.className = 'android';
