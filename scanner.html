@@ -818,11 +818,13 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
   }
 
 
+  // ========== iPhone 啟動掃描 ==========
+  // 修改重點：按下「開始掃描」時立即播放真正的啟動語音，
+  // 並且在 await 取得掃描鎖定之前執行。
+
   async function initIPhoneSystem() {
 
-    // 必須在使用者按下「開始掃描」時同步執行語音預先解鎖。
-    // 這一行必須放在 await acquireScannerLock() 之前。
-    unlockIPhoneSpeech();
+    speak("掃描系統啟動");
 
     const lockAcquired = await acquireScannerLock();
 
@@ -843,8 +845,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     document.getElementById('iphone-checkin-count').innerText = '0';
     document.getElementById('iphone-vote-count').innerText = '0';
     document.getElementById('iphone-scan-stats').style.display = 'flex';
-
-    speak("掃描系統啟動");
 
     document.getElementById('setup').style.display = 'none';
     document.getElementById('main').style.display = 'block';
