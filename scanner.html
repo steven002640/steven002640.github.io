@@ -304,7 +304,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 
     <hr class="setup-line">
 
-    <div class="password-confirm-row">
+    <div id="iphone-password-row" class="password-confirm-row">
       <input
         id="iphone-staff-password"
         type="password"
@@ -324,6 +324,13 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     </div>
 
     <div id="iphone-login-notice" class="login-camera-notice">登入後將啟動相機與語音通知</div>
+
+    <button
+      id="iphone-start-button"
+      class="init-btn"
+      style="display:none;"
+      onclick="initIPhoneSystem()"
+    >開始掃描</button>
 
     <div id="setup-result" style="display:none;">準備就緒</div>
   </div>
@@ -391,8 +398,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 
 <script>
   // ========== iOS / Android 語音解鎖 ==========
-  // 必須在使用者按下確認按鈕時同步執行。
-  // 使用無聲語音，不改變原本畫面及語音提示流程。
+  // Android 保留原本在確認按鈕時的語音解鎖流程。
 
   function primeSpeechFromUserGesture() {
     if (!('speechSynthesis' in window)) {
@@ -406,8 +412,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       utterance.volume = 0;
       utterance.rate = 10;
 
-      // 不要在這裡先呼叫 cancel()
-      // 第一次 speak 必須直接發生在使用者按鈕事件中。
       window.speechSynthesis.speak(utterance);
 
       console.log('語音引擎已執行手勢解鎖');
@@ -703,6 +707,30 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
   }
 
 
+  // ========== iPhone 語音預先解鎖 ==========
+  // 必須在使用者按下「開始掃描」時同步執行，
+  // 不可放在 await acquireScannerLock() 之後。
+
+  function unlockIPhoneSpeech() {
+    if (!window.speechSynthesis ||
+        typeof SpeechSynthesisUtterance === 'undefined') {
+      return;
+    }
+
+    try {
+      const msg = new SpeechSynthesisUtterance('掃描');
+      msg.lang = 'zh-TW';
+      msg.volume = 0;
+
+      window.speechSynthesis.speak(msg);
+
+      console.log('iPhone 語音引擎已執行預先解鎖');
+    } catch (error) {
+      console.warn('iPhone 語音預先解鎖失敗:', error);
+    }
+  }
+
+
   // iPhone 工作人員密碼確認
   function verifyIPhonePassword() {
     const passwordInput = document.getElementById('iphone-staff-password');
@@ -715,9 +743,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       return;
     }
 
-    // ★ 新增：在按鈕手勢中先解鎖語音引擎
-    primeSpeechFromUserGesture();
-
     staffPassword = enteredPassword;
     passwordError.innerText = '正在確認密碼...';
 
@@ -726,11 +751,21 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       {},
       function(res) {
         passwordError.innerText = '';
-        initIPhoneSystem();
+
+        document.getElementById('iphone-password-row').style.display = 'none';
+
+        const iphoneNotice = document.getElementById('iphone-login-notice');
+        if (iphoneNotice) {
+          iphoneNotice.style.display = 'none';
+        }
+
+        document.getElementById('iphone-start-button').style.display =
+          'inline-block';
       },
       function(error) {
         staffPassword = '';
         passwordInput.value = '';
+
         passwordError.innerText =
           getPasswordVerificationErrorMessage(error);
 
@@ -759,6 +794,14 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     document.getElementById('setup').style.display = 'block';
     document.getElementById('main').style.display = 'none';
 
+    document.getElementById('iphone-password-row').style.display = 'flex';
+    document.getElementById('iphone-start-button').style.display = 'none';
+
+    const iphoneNotice = document.getElementById('iphone-login-notice');
+    if (iphoneNotice) {
+      iphoneNotice.style.display = 'block';
+    }
+
     isProcessing = false;
 
     if (html5QrCode) {
@@ -776,6 +819,11 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 
 
   async function initIPhoneSystem() {
+
+    // 必須在使用者按下「開始掃描」時同步執行語音預先解鎖。
+    // 這一行必須放在 await acquireScannerLock() 之前。
+    unlockIPhoneSpeech();
+
     const lockAcquired = await acquireScannerLock();
 
     if (!lockAcquired) {
@@ -784,11 +832,6 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
           ? '目前已有另一個掃描程式正在使用，請稍後再試'
           : '目前瀏覽器不支援掃描鎖定，無法啟動掃描';
       return;
-    }
-
-    const iphoneNotice = document.getElementById('iphone-login-notice');
-    if (iphoneNotice) {
-      iphoneNotice.style.display = 'none';
     }
 
     startScanStatusPolling();
@@ -1017,7 +1060,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
           return;
         }
 
-        // ★ 新增：在按鈕手勢中先解鎖語音引擎
+        // Android 保留原本的按鈕手勢語音解鎖。
         primeSpeechFromUserGesture();
 
         staffPassword = enteredPassword;
