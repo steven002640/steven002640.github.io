@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPhone 語音測試</title>
+</head>
+<body style="font-family:Arial;text-align:center;padding:30px">
+
+<h2>iPhone 合成語音測試</h2>
+
+<button onclick="testVoice()" style="font-size:24px;padding:15px">
+  播放中文語音
+</button>
+
+<p id="status">等待測試</p>
+
+<script>
+function testVoice() {
+  speechSynthesis.cancel();
+
+  const msg = new SpeechSynthesisUtterance(
+    "語音測試，請確認是否有聲音"
+  );
+
+  msg.lang = "zh-TW";
+
+  msg.onstart = () => {
+    document.getElementById("status").textContent = "正在播放";
+  };
+
+  msg.onend = () => {
+    document.getElementById("status").textContent = "播放完成";
+  };
+
+  msg.onerror = (e) => {
+    document.getElementById("status").textContent =
+      "播放錯誤：" + e.error;
+  };
+
+  speechSynthesis.speak(msg);
+}
+</script>
+
+</body>
+</html>
