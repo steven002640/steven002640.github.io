@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -57,25 +58,15 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
   /* ========== iPhone 版本樣式（保持原樣） ========== */
   .iphone-version {
     display: block;
-    background: #454f59;
-    border-radius: 18px;
-    padding: 20px 15px 25px;
-    max-width: 600px;
-    min-height: calc(100vh - 10px);
-    margin: 0 auto;
-    box-sizing: border-box;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   }
 
   body.iphone {
     font-family: -apple-system, "Microsoft JhengHei", sans-serif;
     text-align: center;
-    background: #2f3840;
+    background: #1a1a1a;
     margin: 0;
-    padding: 10px 10px 0 10px;
+    padding: 10px;
     color: white;
-    min-height: 100vh;
-    box-sizing: border-box;
   }
 
   .iphone-version #main h1 {
@@ -125,8 +116,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #454f59;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.45);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
   }
 
   .iphone-version #setup-status {
@@ -144,9 +134,9 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     border: none;
   }
 
-  .iphone-version .success { background: #2ecc71 !important; color: white !important; }
-  .iphone-version .repeat { background: #f1c40f !important; color: #333 !important; }
-  .iphone-version .error { background: #e74c3c !important; color: white !important; }
+  .iphone-version .success { background: #2ecc71; color: white; }
+  .iphone-version .repeat { background: #f1c40f; color: #333; }
+  .iphone-version .error { background: #e74c3c; color: white; }
 
   .iphone-version .init-btn {
     padding: 20px 60px;
@@ -216,25 +206,15 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
   /* ========== Android 版本樣式 ========== */
   .android-version {
     display: none;
-    background: #454f59;
-    border-radius: 18px;
-    padding: 20px 15px 25px;
-    max-width: 600px;
-    min-height: calc(100vh - 20px);
-    margin: 0 auto;
-    box-sizing: border-box;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   }
 
   body.android {
     font-family: sans-serif;
     text-align: center;
-    background: #2f3840;
+    background: #1a1a1a;
     margin: 0;
-    padding: 20px 20px 0 20px;
+    padding: 20px;
     color: white;
-    min-height: 100vh;
-    box-sizing: border-box;
   }
 
   .android-version #android-reader {
@@ -276,14 +256,13 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     align-items: center;
     justify-content: center;
     color: white;
-    background: #454f59;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.45);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
   }
 
-  .android-version .success { background: #2ecc71 !important; color: white !important; }
-  .android-version .repeat { background: #f1c40f !important; color: #333 !important; }
-  .android-version .error { background: #e74c3c !important; color: white !important; }
-  .android-version .info { background: #3498db !important; color: white !important; }
+  .android-version .success { background: #2ecc71; color: white; }
+  .android-version .repeat { background: #f1c40f; color: #333; }
+  .android-version .error { background: #e74c3c; color: white; }
+  .android-version .info { background: #3498db; color: white; }
 
   .android-version .action-button {
     padding: 20px 40px;
@@ -442,6 +421,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     }
   }
 
+
   // ========== Web Locks：掃描相機共用鎖定 ==========
 
   const SCANNER_LOCK_NAME = 'community-meeting-camera-scan';
@@ -504,6 +484,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     });
   }
 
+
   // ========== 從 Index 傳入的啟動設定 ==========
   const scannerParams = new URLSearchParams(window.location.search);
 
@@ -513,6 +494,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
   console.log('Scanner 啟動設定:');
   console.log('  GAS URL 是否取得:', !!GAS_EXEC_URL);
   console.log('  TOKEN 是否取得:', !!API_TOKEN);
+
 
   // ========== 共用直接 POST 通訊 ==========
 
@@ -594,6 +576,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     return requestId;
   }
 
+
   // ========== 密碼驗證錯誤訊息判斷 ==========
 
   function getPasswordVerificationErrorMessage(error) {
@@ -615,6 +598,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     return '伺服器驗證失敗，請稍後重試';
   }
 
+
   function cancelGasRequest(requestId) {
     if (!requestId) return;
 
@@ -625,6 +609,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       pending.controller.abort();
     }
   }
+
 
   // ========== 報到及投票結束狀態 ==========
 
@@ -703,6 +688,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     return '';
   }
 
+
   // ========== iPhone 版本 JavaScript ==========
 
   let html5QrCode;
@@ -720,6 +706,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 
     window.speechSynthesis.speak(msg);
   }
+
 
   // ========== iPhone 語音預先解鎖 ==========
   // 必須在使用者按下「開始掃描」時同步執行，
@@ -743,6 +730,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       console.warn('iPhone 語音預先解鎖失敗:', error);
     }
   }
+
 
   // iPhone 工作人員密碼確認
   function verifyIPhonePassword() {
@@ -790,6 +778,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     );
   }
 
+
   function returnIPhoneToSetup(errorMessage) {
     staffPassword = '';
 
@@ -828,6 +817,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
 
     speak('工作人員密碼錯誤，請重新輸入');
   }
+
 
   // ========== iPhone 啟動掃描 ==========
   // 先在使用者點擊時同步執行無聲語音解鎖，
@@ -888,6 +878,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       console.error(err);
     });
   }
+
 
   function onScan(text) {
     if (isProcessing) {
@@ -1036,6 +1027,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     );
   }
 
+
   // ========== Android 版本 JavaScript ==========
 
   if (window.isAndroid) {
@@ -1132,6 +1124,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
         );
       };
     });
+
 
     async function startNewScanSession(isRecovery = false) {
       document.getElementById('android-reader').style.display = 'block';
@@ -1237,6 +1230,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       }
     }
 
+
     document.addEventListener('visibilitychange', function() {
       if (document.visibilityState !== 'visible') {
         return;
@@ -1268,6 +1262,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
         }
       }, 1000);
     });
+
 
     function processScannedCode(codeText, matchedTimedOutCode) {
       clearResultStyles();
@@ -1402,6 +1397,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       });
     }
 
+
     function resumeAndroidScanning() {
       setTimeout(() => {
         clearResultStyles();
@@ -1422,6 +1418,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
         }
       }, 1000);
     }
+
 
     function handleServerResponse(res, codeText, matchedTimedOutCode) {
       clearResultStyles();
@@ -1458,6 +1455,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       resumeAndroidScanning();
     }
 
+
     function handleServerError(error) {
       clearResultStyles();
 
@@ -1468,6 +1466,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       speakWithFallback('錯誤');
       resumeAndroidScanning();
     }
+
 
     function speakWithFallback(text) {
       if (!text) return;
@@ -1564,6 +1563,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
       }
     }
   }
+
 
   // ========== 裝置版本選擇 ==========
 
