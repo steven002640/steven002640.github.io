@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -113,13 +112,13 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     border-radius: 20px;
   }
 
+  /* iPhone 訊息框：左右各留 5px，原本高度設定不變 */
   .iphone-version #result,
   .iphone-version #setup-result {
     font-size: 1.8rem;
     margin: 20px auto;
     padding: 15px 20px;
-    width: calc(100% - 10px);
-    box-sizing: border-box;
+    width: calc(100% - 50px);
     max-width: 550px;
     border-radius: 15px;
     height: 55px;
@@ -264,6 +263,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     font-size: 1.1rem;
   }
 
+  /* Android 訊息框：改用 Grid 明確水平及垂直置中 */
   .android-version #android-result {
     font-size: 1.8rem;
     margin: 20px auto;
@@ -273,9 +273,9 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     border-radius: 15px;
     min-height: 88px;
     font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
+    text-align: center;
     color: white;
     box-shadow: 0 4px 15px rgba(0,0,0,0.5);
   }
