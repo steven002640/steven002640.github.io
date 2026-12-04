@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -117,7 +118,8 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     font-size: 1.8rem;
     margin: 20px auto;
     padding: 15px 20px;
-    width: 95%;
+    width: calc(100% - 10px);
+    box-sizing: border-box;
     max-width: 550px;
     border-radius: 15px;
     height: 55px;
@@ -266,7 +268,7 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     font-size: 1.8rem;
     margin: 20px auto;
     padding: 20px 10px;
-    width: 95%;
+    width: calc(100% - 10px);
     box-sizing: border-box;
     border-radius: 15px;
     min-height: 88px;
