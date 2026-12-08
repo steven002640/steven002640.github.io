@@ -213,6 +213,58 @@ window.html5QrcodeReady = new Promise(function(resolve, reject) {
     max-width: 500px;
   }
 
+  /* 手機顯示原標題，iPad／筆電顯示簡化標題 */
+  .desktop-title {
+    display: none;
+  }
+
+  @media screen and (min-width: 600px) {
+
+    body.iphone {
+      min-height: 100vh;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 0;
+    }
+
+    #iphone-container {
+      width: 480px;
+      max-width: calc(100vw - 40px);
+
+      height: 95vh;
+      min-height: 95vh;
+      box-sizing: border-box;
+
+      margin: 0.4rem auto 0;
+      padding: 10px;
+
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+
+      border: 1px solid rgba(200, 200, 200, 0.55);
+      border-radius: 25px;
+
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .iphone-version .password-confirm-row {
+      width: 68%;
+      max-width: 320px;
+    }
+
+    .mobile-title {
+      display: none;
+    }
+
+    .desktop-title {
+      display: inline;
+    }
+  }
+
   /* ========== Android 版本樣式 ========== */
   .android-version {
     display: none;
@@ -328,7 +380,7 @@ body.android {
 
 <div id="iphone-container" class="iphone-version">
   <div id="setup">
-    <h1>iPhone手機掃描作業</h1>
+    <h1><span class="mobile-title">iPhone手機掃描作業</span><span class="desktop-title">掃描作業</span></h1>
 
     <div id="setup-status">輸入工作人員密碼後開始掃描</div>
 
@@ -366,7 +418,7 @@ body.android {
   </div>
 
   <div id="main" style="display:none;">
-    <h1>iPhone手機掃描作業</h1>
+    <h1><span class="mobile-title">iPhone手機掃描作業</span><span class="desktop-title">掃描作業</span></h1>
 
     <div id="iphone-scan-stats"
       style="display:none; font-size:18px; color:#F3E6C8; width:95%; box-sizing:border-box; margin:-24px auto 14px; justify-content:center; align-items:center;">
