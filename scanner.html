@@ -291,7 +291,7 @@ body.android {
     display: flex;
     align-items: center;
     justify-content: center;
-}
+  }
   
   .android-version #android-reader {
     width: 300px;
@@ -772,6 +772,85 @@ body.android {
   let iphoneVoteCount = 0;
   let iphoneTimedOutCode = null;
 
+  // ========== iPhone 切回前景後恢復相機狀態 ==========
+  let iphoneWasHidden = false;
+  let iphoneCameraRecoveryInProgress = false;
+
+  document.addEventListener('visibilitychange', function() {
+    if (window.isAndroid) {
+      return;
+    }
+
+    if (document.visibilityState === 'hidden') {
+      const mainEl = document.getElementById('main');
+      if (mainEl && mainEl.style.display !== 'none') {
+        iphoneWasHidden = true;
+      }
+      return;
+    }
+
+    if (document.visibilityState !== 'visible' || !iphoneWasHidden) {
+      return;
+    }
+
+    setTimeout(async function() {
+      if (document.visibilityState !== 'visible' ||
+          !iphoneWasHidden ||
+          !html5QrCode ||
+          isProcessing ||
+          iphoneCameraRecoveryInProgress) {
+        return;
+      }
+
+      const video = document.querySelector('#reader video');
+      const stream = video && video.srcObject;
+      const tracks = stream ? stream.getVideoTracks() : [];
+
+      const cameraMuted = tracks.some(track => track.muted);
+
+      if (!cameraMuted) {
+        iphoneWasHidden = false;
+        return;
+      }
+
+      iphoneCameraRecoveryInProgress = true;
+
+      try {
+        const scanner = html5QrCode;
+
+        await scanner.stop();
+
+        if (document.visibilityState !== 'visible') {
+          return;
+        }
+
+        const config = {
+          fps: 20,
+          qrbox: function(viewfinderWidth, viewfinderHeight) {
+            let minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+            let boxSize = Math.floor(minEdge * 0.7);
+            return { width: boxSize, height: boxSize };
+          },
+          aspectRatio: 1.0
+        };
+
+        await scanner.start(
+          { facingMode: "environment" },
+          config,
+          onScan
+        );
+
+        iphoneWasHidden = false;
+
+      } catch (error) {
+        // 相機恢復失敗時不顯示診斷訊息
+      } finally {
+        iphoneCameraRecoveryInProgress = false;
+      }
+
+    }, 1200);
+  });
+
   function speak(text) {
     window.speechSynthesis.cancel();
 
@@ -917,6 +996,7 @@ body.android {
     iphoneCheckInCount = 0;
     iphoneVoteCount = 0;
     iphoneTimedOutCode = null;
+    iphoneWasHidden = false;
 
     document.getElementById('iphone-checkin-count').innerText = '0';
     document.getElementById('iphone-vote-count').innerText = '0';
