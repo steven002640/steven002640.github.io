@@ -661,7 +661,7 @@ body.android {
       error && error.message ? error.message : error || ''
     );
 
-    if (message.indexOf('工作人員密碼錯誤') !== -1) {
+    if (message.indexOf('密碼錯誤') !== -1) {
       return '工作人員密碼錯誤，請重新輸入';
     }
 
@@ -988,6 +988,14 @@ body.android {
       return;
     }
 
+    try {
+      await window.html5QrcodeReady;
+    } catch (libError) {
+      alert('掃描函式庫載入失敗，請檢查網路連線後重新整理頁面。');
+      console.error('iPhone 掃描函式庫載入失敗:', libError);
+      return;
+    }
+
     // 只有取得鎖定成功，才播放啟動語音。
     speak("掃描系統啟動");
 
@@ -1153,7 +1161,7 @@ body.android {
         requestFinished = true;
         clearTimeout(requestTimeout);
 
-        if (String(error).indexOf('工作人員密碼錯誤') !== -1) {
+        if (String(error).indexOf('密碼錯誤') !== -1) {
           returnIPhoneToSetup('工作人員密碼錯誤，請重新輸入');
           return;
         }
@@ -1307,6 +1315,19 @@ body.android {
         }
 
         androidHtml5QrCode = null;
+      }
+
+      try {
+        await window.html5QrcodeReady;
+      } catch (libError) {
+        clearResultStyles();
+        resultDiv.className = 'error';
+        resultDiv.textContent = '掃描函式庫載入失敗';
+        statusDiv.textContent = '請檢查網路連線後重新整理頁面';
+        androidScanSessionReady = false;
+        alert('掃描函式庫載入失敗，請檢查網路連線後重新整理頁面。');
+        console.error('Android 掃描函式庫載入失敗:', libError);
+        return;
       }
 
       androidHtml5QrCode = new Html5Qrcode("android-reader");
@@ -1477,7 +1498,7 @@ body.android {
             ? String(data.msg)
             : '後端驗證失敗';
 
-          if (errorMessage.indexOf('工作人員密碼錯誤') !== -1) {
+          if (errorMessage.indexOf('密碼錯誤') !== -1) {
             staffPassword = '';
 
             document.getElementById('staff-password').value = '';
